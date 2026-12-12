@@ -1,0 +1,104 @@
+/* Dra. Carine Petry · Motion system v2
+   Camada de movimento estilo Framer. So adiciona, nunca reestrutura o DOM do runtime.
+   Usa as propriedades independentes translate/scale para nao conflitar com transform inline. */
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+
+:root{
+  --mv-ease: cubic-bezier(.22,1,.36,1);
+  --mv-wine:#241021; --mv-plum:#4A1942; --mv-magenta:#B01755; --mv-rose:#D08AA8; --mv-cream:#FBF7F4;
+}
+
+html{ scroll-padding-top: 88px; }
+body{ text-rendering: optimizeLegibility; }
+
+/* Barra de progresso de leitura */
+#mv-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:60;pointer-events:none;
+  background:linear-gradient(90deg,var(--mv-magenta),var(--mv-rose));transform-origin:0 50%;transform:scaleX(var(--mv-p,0));}
+
+/* Revelacao com blur e subida, em cascata */
+[data-mv]{ opacity:0; translate:0 28px; filter:blur(10px);
+  transition: opacity .9s var(--mv-ease), translate 1.1s var(--mv-ease), filter .9s var(--mv-ease);
+  transition-delay: var(--mv-d,0ms); will-change: opacity, translate, filter; }
+[data-mv="in"]{ opacity:1; translate:0 0; filter:blur(0); }
+
+/* Titulos de abertura: entrada cinematografica */
+section[data-hero-dark] h1, main > section:first-child h1, article > header h1{
+  animation: mvTitle 1.25s var(--mv-ease) both .08s;
+}
+section[data-hero-dark] h1 em{ background:linear-gradient(100deg,#F0E7E2 0%,#E7A9C3 45%,#F0E7E2 90%);
+  background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation: mvShimmer 7s ease-in-out infinite 1.4s; }
+@keyframes mvTitle{ from{opacity:0;translate:0 36px;filter:blur(14px);letter-spacing:-.01em} to{opacity:1;translate:0 0;filter:blur(0)} }
+@keyframes mvShimmer{ 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+/* Aurora viva nos heros escuros + luz que segue o cursor */
+section[data-hero-dark]{ isolation:isolate; }
+section[data-hero-dark]::before{ content:""; position:absolute; inset:-30%; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(40% 35% at 78% 22%, rgba(176,23,85,.30), transparent 70%),
+    radial-gradient(35% 30% at 18% 85%, rgba(122,40,110,.28), transparent 70%),
+    radial-gradient(30% 28% at 55% 55%, rgba(208,138,168,.12), transparent 70%);
+  filter: blur(30px); animation: mvAurora 22s ease-in-out infinite alternate; }
+section[data-hero-dark]::after{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background: radial-gradient(520px circle at var(--hx,70%) var(--hy,30%), rgba(231,169,195,.10), transparent 60%);
+  transition: background .2s linear; }
+section[data-hero-dark] > *{ position:relative; z-index:1; }
+@keyframes mvAurora{ 0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)} 50%{transform:translate3d(-4%,3%,0) rotate(8deg) scale(1.08)} 100%{transform:translate3d(3%,-2%,0) rotate(-6deg) scale(1.03)} }
+
+/* Imagem de fundo editorial dos heros (condicoes e palestras) */
+.mv-hero-art{ position:absolute !important; inset:0; z-index:0 !important; pointer-events:none; overflow:hidden; }
+.mv-hero-art img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:70% 50%;
+  opacity:.62; scale:1.08; translate:0 var(--mv-hy,0px); animation: mvKen 26s ease-in-out infinite alternate; }
+.mv-hero-art::after{ content:""; position:absolute; inset:0;
+  background: linear-gradient(90deg, #241021 0%, rgba(36,16,33,.92) 30%, rgba(36,16,33,.45) 62%, rgba(36,16,33,.25) 100%),
+              linear-gradient(0deg, #241021 0%, transparent 35%); }
+@media (max-width: 760px){ .mv-hero-art img{ opacity:.38; object-position:75% 50%; }
+  .mv-hero-art::after{ background: linear-gradient(0deg,#241021 8%, rgba(36,16,33,.75) 60%, rgba(36,16,33,.55) 100%); } }
+@keyframes mvKen{ from{ scale:1.08 } to{ scale:1.18 } }
+
+/* Capa editorial dos artigos */
+.mv-cover{ max-width:880px; margin:0 auto; padding:0 clamp(20px,4vw,48px); }
+.mv-cover figure{ margin:0; aspect-ratio:16/9; border-radius:28px; overflow:hidden; background:#EDE5DF; position:relative;
+  clip-path: inset(8% 8% 8% 8% round 28px); transition: clip-path 1.4s var(--mv-ease); }
+.mv-cover figure.mv-open{ clip-path: inset(0 0 0 0 round 28px); }
+.mv-cover img{ width:100%; height:100%; object-fit:cover; display:block; scale:1.12; translate:0 var(--mv-py,0px); transition: scale 1.6s var(--mv-ease); }
+.mv-cover figure.mv-open img{ scale:1.04; }
+
+/* Cartoes: luz que acompanha o ponteiro e elevacao suave */
+.mv-card{ position:relative; isolation:isolate; overflow:hidden; }
+.mv-card::after{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:0;
+  background: radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(176,23,85,.10), transparent 55%);
+  transition: opacity .5s var(--mv-ease); }
+.mv-card:hover::after{ opacity:1; }
+.mv-card.mv-dark::after{ background: radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(231,169,195,.16), transparent 55%); }
+
+/* Botoes pilula: magnetismo e brilho */
+.mv-pill{ position:relative; overflow:hidden; isolation:isolate; translate: var(--bx,0px) var(--by,0px);
+  transition: translate .45s var(--mv-ease), background .2s, box-shadow .4s var(--mv-ease) !important; }
+.mv-pill:hover{ box-shadow: 0 18px 40px -18px rgba(176,23,85,.65); }
+.mv-pill::before{ content:""; position:absolute; top:0; bottom:0; left:-60%; width:45%; z-index:-1; pointer-events:none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-20deg);
+  transition: left .9s var(--mv-ease); }
+.mv-pill:hover::before{ left:120%; }
+
+/* Imagens com parallax suave */
+.mv-par{ scale:1.06; translate: 0 var(--mv-py,0px); transition: scale 1.2s var(--mv-ease); }
+
+/* Cabecalho: sombra fina quando rola */
+html.mv-scrolled header{ box-shadow: 0 10px 30px -22px rgba(36,16,33,.35); }
+
+/* Sublinhado animado nos links de texto */
+main p a, main li a{ background-image: linear-gradient(currentColor,currentColor); background-size:0% 1px; background-repeat:no-repeat; background-position:0 100%; transition: background-size .45s var(--mv-ease); }
+main p a:hover, main li a:hover{ background-size:100% 1px; }
+
+/* Acessibilidade: respeitar quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce){
+  @view-transition { navigation: none; }
+  [data-mv]{ opacity:1 !important; translate:none !important; filter:none !important; transition:none !important; }
+  section[data-hero-dark] h1, main > section:first-child h1, article > header h1, section[data-hero-dark] h1 em,
+  section[data-hero-dark]::before, .mv-hero-art img{ animation:none !important; }
+  .mv-cover figure{ clip-path:none !important; }
+  .mv-pill, .mv-par, .mv-cover img{ translate:none !important; transition:none !important; }
+}
