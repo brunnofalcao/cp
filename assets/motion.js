@@ -48,21 +48,24 @@
         io.observe(el);
       });
     }
-    /* Cartoes */
-    root.querySelectorAll('main a[style*="border-radius:2"], main a[style*="border-radius:3"], main div[style*="border-radius:28px"][style*="background:#FFFFFF"]').forEach(function (el) {
-      if (el.classList.contains('mv-card')) return;
-      el.classList.add('mv-card');
-      var bg = (el.getAttribute('style') || '').match(/background:(#[0-9A-Fa-f]{6})/);
-      if (bg && /^#(24|4A|2|3)/i.test(bg[1])) el.classList.add('mv-dark');
-    });
-    /* Botoes pilula */
-    root.querySelectorAll('a[style*="border-radius:999px"], button[style*="border-radius:999px"]').forEach(function (el) {
-      if (el.classList.contains('mv-pill') || el.closest('header')) return;
-      el.classList.add('mv-pill');
+    /* Cartoes e botoes pilula, detectados pelo estilo calculado (o runtime normaliza o atributo style) */
+    root.querySelectorAll('main a, main button, main section div, footer a').forEach(function (el) {
+      if (el.classList.contains('mv-card') || el.classList.contains('mv-pill') || el.closest('header, .mv-hero-art, .mv-cover')) return;
+      var cs = getComputedStyle(el); var rad = parseFloat(cs.borderTopLeftRadius) || 0;
+      if (rad < 14) return;
+      var bg = cs.backgroundColor; var m = bg && bg.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+      if (!m || (m[4] !== undefined && parseFloat(m[4]) < 0.05)) return;
+      var r = el.getBoundingClientRect();
+      if ((el.tagName === 'A' || el.tagName === 'BUTTON') && rad >= 100 && r.height <= 72) { el.classList.add('mv-pill'); return; }
+      if (r.width >= 220 && r.height >= 120 && rad < 100) {
+        el.classList.add('mv-card');
+        var lum = (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]);
+        if (lum < 110) el.classList.add('mv-dark');
+      }
     });
     /* Parallax de imagens dentro de molduras com overflow oculto */
     if (!reduce) root.querySelectorAll('main img').forEach(function (img) {
-      if (img.classList.contains('mv-par') || img.closest('.mv-hero-art, .mv-cover, header, a[style*="border-radius:50%"]')) return;
+      if (img.classList.contains('mv-par') || img.closest('.mv-hero-art, .mv-cover, header')) return;
       var p = img.parentElement; if (!p) return;
       var cs = getComputedStyle(p);
       if (cs.overflow === 'hidden' && img.getBoundingClientRect().height > 180) { img.classList.add('mv-par'); parEls.push(img); }
