@@ -21,6 +21,7 @@
     pt: {
       nav: { home: 'Início', about: 'Sobre', consult: 'Consulta', approach: 'Abordagem', areas: 'Áreas de atuação', conds: 'Condições', talks: 'Palestras e cursos', contact: 'Contato', content: 'Conteúdo' },
       book: 'Agendar', menu: 'Menu', close: 'Fechar',
+      care: 'Como funciona o atendimento', careDesc: 'Do primeiro contato ao acompanhamento de três meses.',
       approachDesc: 'Como a investigação é conduzida, etapa por etapa.',
       areasDesc: 'Quatro eixos que se sobrepõem no mesmo paciente.',
       condsDesc: 'Todos os quadros abordados na investigação.',
@@ -36,6 +37,7 @@
     en: {
       nav: { home: 'Home', about: 'About', consult: 'Consultation', approach: 'Approach', areas: 'Areas of practice', conds: 'Conditions', talks: 'Talks & courses', contact: 'Contact', content: 'Content' },
       book: 'Book', menu: 'Menu', close: 'Close',
+      care: 'How care works', careDesc: 'From first contact to the three-month follow-up.',
       approachDesc: 'How the investigation is conducted, step by step.',
       areasDesc: 'Four axes that overlap in the same patient.',
       condsDesc: 'Every presentation addressed in the investigation.',
@@ -50,10 +52,10 @@
     }
   };
 
-  const PAGES = { home: 'Home.dc.html', about: 'Sobre.dc.html', approach: 'Consulta.dc.html', areas: 'Areas.dc.html', conds: 'Condicoes.dc.html', cond: 'Condicao.dc.html', talks: 'Palestras.dc.html', contact: 'Contato.dc.html', content: 'Conteudo.dc.html', article: 'Artigo.dc.html' };
+  const PAGES = { home: 'Home.dc.html', about: 'Sobre.dc.html', approach: 'Consulta.dc.html', care: 'Atendimento.dc.html', areas: 'Areas.dc.html', conds: 'Condicoes.dc.html', cond: 'Condicao.dc.html', talks: 'Palestras.dc.html', contact: 'Contato.dc.html', content: 'Conteudo.dc.html', article: 'Artigo.dc.html' };
   const SP = window.CP_PARAMS || null;
   const STATIC = !!(SP && typeof SP.base === 'string');
-  if (STATIC) { const B = SP.base + (SP.lang === 'en' ? 'en/' : ''); Object.assign(PAGES, { home: B, about: B + 'sobre/', approach: B + 'consulta/', areas: B + 'consulta/areas/', conds: B + 'consulta/condicoes/', cond: B + 'consulta/condicoes/', talks: B + 'palestras/', contact: B + 'contato/', content: B + 'conteudo/', article: B + 'conteudo/' }); }
+  if (STATIC) { const B = SP.base + (SP.lang === 'en' ? 'en/' : ''); Object.assign(PAGES, { home: B, about: B + 'sobre/', approach: B + 'consulta/', care: B + 'atendimento/', areas: B + 'consulta/areas/', conds: B + 'consulta/condicoes/', cond: B + 'consulta/condicoes/', talks: B + 'palestras/', contact: B + 'contato/', content: B + 'conteudo/', article: B + 'conteudo/' }); }
   const condHref = s => STATIC ? PAGES.cond + s + '/' : PAGES.cond + '?slug=' + s;
   const articleHref = s => STATIC ? PAGES.article + s + '/' : PAGES.article + '?slug=' + s;
 
